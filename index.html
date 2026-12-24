@@ -237,6 +237,73 @@
                 <span id="saveEntryBtnText">Zapisz dawkę (5 mg)</span>
             </button>
 
+            <!-- 1E2. SZACOWANY AKTUALNY POZIOM INR -->
+            <div id="estimatedInrCard" class="bg-[#111827] border border-sky-900/50 rounded-2xl p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400 text-[11px]"></i>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Szacowane aktualne INR</span>
+                    </div>
+                    <div id="estimatedInrDesc" class="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                        Analiza ostatniego pomiaru i dawek z poprzednich dni...
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="estimatedInrValue" class="text-xl font-extrabold text-sky-400 leading-none">--</div>
+                    <div id="estimatedInrSub" class="text-[10px] text-slate-500 mt-1">szacunek</div>
+                </div>
+            </div>
+
+            <!-- 1E3. WPŁYW DAWKI NA ZMIANĘ INR (PRZENIESIONE Z WYKRESU) -->
+            <div id="entryDoseSensitivityCard" class="bg-[#111827] border border-slate-800/90 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-100">Wpływ dawki na zmianę INR</h3>
+                        <p class="text-[10px] text-slate-400">Tylko stabilne okresy (bez heparyny i dawek ≤ 3 mg)</p>
+                    </div>
+                    <i class="fa-solid fa-scale-balanced text-sky-400 text-sm"></i>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-400 font-medium">Gdy bierzesz ~4 mg</div>
+                        <div class="text-base font-extrabold text-sky-400 mt-0.5" id="sens5to4Delta">--</div>
+                        <div class="text-[10px] text-slate-500" id="sens5to4Count">0 stabilnych okresów</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-400 font-medium">Gdy bierzesz ~5 mg</div>
+                        <div class="text-base font-extrabold text-emerald-400 mt-0.5" id="sens4to5Delta">--</div>
+                        <div class="text-[10px] text-slate-500" id="sens4to5Count">0 stabilnych okresów</div>
+                    </div>
+                </div>
+                <div class="text-[10px] text-slate-500 leading-snug bg-slate-900/60 border border-slate-800/70 rounded-xl px-2.5 py-1.5" id="sensExcludedNote">
+                    Odfiltrowano okresy z heparyną i odstawieniem leku.
+                </div>
+                <div class="relative w-full h-[96px]">
+                    <canvas id="sensitivityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Przypomnienie o kopii zapasowej JSON (> 30 dni) -->
+            <div id="backupReminderBanner" class="hidden rounded-2xl px-3.5 py-2 border border-amber-800/60 bg-amber-950/30 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i class="fa-solid fa-shield-halved text-amber-400 shrink-0"></i>
+                    <span id="backupReminderText" class="text-amber-200 truncate">Warto zrobić kopię zapasową JSON.</span>
+                </div>
+                <button type="button" onclick="exportJSON()"
+                    class="text-[11px] font-semibold text-amber-200 bg-amber-900/70 px-2.5 py-1 rounded-lg shrink-0">
+                    Kopia JSON
+                </button>
+            </div>
+
+            <!-- Szybkie akcje pomocnicze -->
+            <div class="w-full">
+                <button type="button" id="deleteEntryBtn" onclick="confirmDeleteCurrentEntry()"
+                    class="hidden w-full py-2 px-3 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/60 text-[11px] font-semibold text-rose-300 flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Usuń wpis dnia</span>
+                </button>
+            </div>
+
             <!-- 1F. SEKCJE DODATKOWE POD PRZYCISKIEM ZAPISU: 1. Notatka -> 2. Laboratorium -> 3. Heparyna -->
             <div class="space-y-2 pt-1">
 
@@ -257,6 +324,9 @@
                             <button type="button" onclick="appendQuickTag('Dieta / Wit. K')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700/80">Dieta / Wit. K</button>
                             <button type="button" onclick="appendQuickTag('Trening')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700/80">Trening</button>
                             <button type="button" onclick="appendQuickTag('Inny lek')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700/80">Inny lek</button>
+                            <button type="button" onclick="appendQuickTag('Antybiotyk')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700/80">Antybiotyk</button>
+                            <button type="button" onclick="appendQuickTag('Biegunka')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700/80">Biegunka</button>
+                            <button type="button" onclick="appendQuickTag('Alkohol')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700/80">Alkohol</button>
                         </div>
                         <input type="text" id="dailyNoteInput" oninput="updateNoteBadge()" placeholder="Wpisz własną uwagę (np. gorączka, lek, dieta)..."
                             class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-sky-500">
@@ -422,11 +492,11 @@
                 <!-- Przełączniki: Odczyt surowy/po korekcie oraz pokazanie dawki leku na wykresie -->
                 <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/80">
                     <button type="button" id="chartCalibratedToggle" onclick="toggleChartCalibrated()"
-                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition truncate">
+                        class="px-2 py-2 rounded-lg text-[11px] font-semibold leading-tight text-center bg-slate-800 text-slate-300 border border-slate-700 transition">
                         INR: Surowe
                     </button>
                     <button type="button" id="chartDoseToggle" onclick="toggleChartShowDose()"
-                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition truncate">
+                        class="px-2 py-2 rounded-lg text-[11px] font-semibold leading-tight text-center bg-slate-800 text-slate-300 border border-slate-700 transition">
                         Dawka mg: Ukryta
                     </button>
                 </div>
@@ -471,35 +541,6 @@
                 <div class="bg-[#111827] border border-slate-800/80 rounded-xl p-2.5">
                     <div class="text-[10px] uppercase text-slate-500">Średnia dawka</div>
                     <div class="text-base font-bold text-sky-400 mt-0.5" id="chartStatAvgDose">--</div>
-                </div>
-            </div>
-
-            <!-- Karta wrażliwości / korelacji dawki (5 mg <-> 4 mg) -->
-            <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-xs font-bold text-slate-100">Wpływ dawki na zmianę INR</h3>
-                        <p class="text-[10px] text-slate-400">Tylko stabilne okresy (bez heparyny i dawek ≤ 3 mg)</p>
-                    </div>
-                    <i class="fa-solid fa-scale-balanced text-sky-400 text-sm"></i>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-                        <div class="text-[10px] text-slate-400 font-medium">Gdy bierzesz ~4 mg</div>
-                        <div class="text-lg font-extrabold text-sky-400 mt-0.5" id="sens5to4Delta">--</div>
-                        <div class="text-[10px] text-slate-500 mt-0.5" id="sens5to4Count">0 par pomiarów</div>
-                    </div>
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-                        <div class="text-[10px] text-slate-400 font-medium">Gdy bierzesz ~5 mg</div>
-                        <div class="text-lg font-extrabold text-emerald-400 mt-0.5" id="sens4to5Delta">--</div>
-                        <div class="text-[10px] text-slate-500 mt-0.5" id="sens4to5Count">0 par pomiarów</div>
-                    </div>
-                </div>
-                <div class="text-[10px] text-slate-500 leading-snug bg-slate-900/60 border border-slate-800/70 rounded-xl px-2.5 py-1.5" id="sensExcludedNote">
-                    Odfiltrowano okresy z heparyną i odstawieniem leku.
-                </div>
-                <div class="relative w-full h-[110px] pt-1">
-                    <canvas id="sensitivityChart"></canvas>
                 </div>
             </div>
         </section>
@@ -622,6 +663,25 @@
                 </div>
                 <p class="text-[10px] text-slate-500 leading-snug">
                     Uwaga: Sugestia ma charakter wyłącznie pomocniczy i nie zastępuje zaleceń lekarza prowadzącego.
+                </p>
+            </div>
+
+            <!-- Sekcja 2C: Wyjaśnienie szacowanego obecnego INR -->
+            <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-100">Jak wyliczono szacowane obecne INR</h2>
+                        <p class="text-[11px] text-slate-400">Ostatni pomiar + wpływ dawek z ostatnich dni</p>
+                    </div>
+                    <span id="therapyEstimatedInrBadge" class="px-2.5 py-1 rounded-xl bg-sky-950/70 border border-sky-700/70 text-sm font-extrabold text-sky-300 shrink-0">
+                        --
+                    </span>
+                </div>
+                <div id="therapyEstimatedInrBreakdown" class="bg-slate-900/80 border border-slate-800/80 rounded-xl p-3 space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+                    Brak wystarczających danych do wyświetlenia szczegółów.
+                </div>
+                <p class="text-[10px] text-slate-500 leading-snug">
+                    Uwaga: Wartość szacowana jest orientacyjna i nie zastępuje pomiaru aparatem ani badania w laboratorium.
                 </p>
             </div>
 
@@ -811,6 +871,7 @@
         // =========================================================================
         const STORAGE_KEY_ENTRIES = 'inr_entries_v4';
         const STORAGE_KEY_CONFIG = 'inr_config_v4';
+        const STORAGE_KEY_LAST_BACKUP = 'inr_last_backup_v4';
 
         const WEEKDAYS_PL = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
         const MONTHS_PL = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
@@ -1007,31 +1068,185 @@
             add('2026-06-15', 4, 4.10);
             add('2026-06-19', 4, 4.20);
             add('2026-06-29', 5, 3.60);
+            // Lipiec 2026
+            add('2026-07-01', 5);
+            add('2026-07-02', 5);
+            add('2026-07-03', 3);
+            add('2026-07-04', 5);
             add('2026-07-05', 4, 4.60);
+            add('2026-07-06', 5);
+            add('2026-07-07', 4);
+            add('2026-07-08', 5);
+            add('2026-07-09', 5);
+            add('2026-07-10', 4);
+            add('2026-07-11', 5);
+            add('2026-07-12', 5);
             add('2026-07-13', 4, 5.30);
+            add('2026-07-14', 5);
+            add('2026-07-15', 4);
+            add('2026-07-16', 5);
+            add('2026-07-17', 4);
+            add('2026-07-18', 5);
+            add('2026-07-19', 4);
+            add('2026-07-20', 5);
             add('2026-07-21', 4, 4.50);
+            add('2026-07-22', 4);
+            add('2026-07-23', 5);
+            add('2026-07-24', 5);
+            add('2026-07-25', 4);
+            add('2026-07-26', 4);
             add('2026-07-27', 5, 2.60);
+            add('2026-07-28', 5);
+            add('2026-07-29', 4);
+            add('2026-07-30', 5);
+            add('2026-07-31', 5);
+            // Sierpień 2026
+            add('2026-08-01', 4);
+            add('2026-08-02', 0, null, null, true);
             add('2026-08-03', 0, 1.40, null, true);
+            add('2026-08-04', 0, null, null, true);
+            add('2026-08-05', 5, null, null, true);
             add('2026-08-06', 5, 1.20, null, true);
             add('2026-08-07', 5, 1.60, null, true);
             add('2026-08-08', 5, 2.00, null, true);
             add('2026-08-09', 5, 2.10, null, true);
+            add('2026-08-10', 5);
+            add('2026-08-11', 5);
+            add('2026-08-12', 5);
+            add('2026-08-13', 5);
+            add('2026-08-14', 5);
+            add('2026-08-15', 5);
+            add('2026-08-16', 5);
+            add('2026-08-17', 4, 4.00);
+            add('2026-08-18', 5);
+            add('2026-08-19', 5);
+            add('2026-08-20', 5);
+            add('2026-08-21', 5);
+            add('2026-08-22', 5);
+            add('2026-08-23', 4);
+            add('2026-08-24', 5);
             add('2026-08-25', 5, 2.80);
+            add('2026-08-26', 5);
+            add('2026-08-27', 5);
+            add('2026-08-28', 5);
+            add('2026-08-29', 5);
+            add('2026-08-30', 4);
+            add('2026-08-31', 5);
+            // Wrzesień 2026
+            add('2026-09-01', 5);
             add('2026-09-02', 4, 4.00);
+            add('2026-09-03', 5);
+            add('2026-09-04', 5);
+            add('2026-09-05', 5);
+            add('2026-09-06', 4);
+            add('2026-09-07', 5);
+            add('2026-09-08', 5);
+            add('2026-09-09', 5);
             add('2026-09-10', 5, 3.20);
+            add('2026-09-11', 5);
+            add('2026-09-12', 5);
+            add('2026-09-13', 5);
+            add('2026-09-14', 5);
+            add('2026-09-15', 5);
             add('2026-09-16', 5, 2.70);
+            add('2026-09-17', 5);
+            add('2026-09-18', 5);
+            add('2026-09-19', 5);
+            add('2026-09-20', 5);
+            add('2026-09-21', 5);
+            add('2026-09-22', 5);
             add('2026-09-23', 3, 6.00);
             add('2026-09-24', 5, 3.40);
+            add('2026-09-25', 5);
+            add('2026-09-26', 5);
+            add('2026-09-27', 4);
+            add('2026-09-28', 5);
+            add('2026-09-29', 5);
+            add('2026-09-30', 5);
+            // Październik 2026
+            add('2026-10-01', 5);
+            add('2026-10-02', 4);
+            add('2026-10-03', 5);
             add('2026-10-04', 5, 3.50);
+            add('2026-10-05', 5);
+            add('2026-10-06', 5);
+            add('2026-10-07', 4);
+            add('2026-10-08', 5);
+            add('2026-10-09', 5);
             add('2026-10-10', 5, 3.20);
+            add('2026-10-11', 5, null, null, false, 'gorączka');
+            add('2026-10-12', 5);
+            add('2026-10-13', 4);
+            add('2026-10-14', 5);
+            add('2026-10-15', 5);
             add('2026-10-16', 4, 4.40);
-            add('2026-10-19', 4, 4.60);
+            add('2026-10-17', 5);
+            add('2026-10-18', 5);
+            add('2026-10-19', 4, 4.60, null, false, 'gorączka');
+            add('2026-10-20', 5);
+            add('2026-10-21', 5);
             add('2026-10-22', 4, 4.40);
+            add('2026-10-23', 5);
+            add('2026-10-24', 5);
+            add('2026-10-25', 4);
+            add('2026-10-26', 5);
             add('2026-10-27', 4, 4.00);
+            add('2026-10-28', 5);
+            add('2026-10-29', 5);
+            add('2026-10-30', 5);
+            add('2026-10-31', 4);
+            // Listopad 2026
+            add('2026-11-01', 5);
+            add('2026-11-02', 5);
             add('2026-11-03', 5, 3.50);
+            add('2026-11-04', 4);
+            add('2026-11-05', 5);
+            add('2026-11-06', 5);
+            add('2026-11-07', 4);
+            add('2026-11-08', 5);
             add('2026-11-09', 4, 3.80);
+            add('2026-11-10', 5);
+            add('2026-11-11', 5);
+            add('2026-11-12', 4);
+            add('2026-11-13', 5);
+            add('2026-11-14', 5);
+            add('2026-11-15', 4);
+            add('2026-11-16', 5);
             add('2026-11-17', 5, 2.90);
+            add('2026-11-18', 5);
+            add('2026-11-19', 5);
+            add('2026-11-20', 5);
+            add('2026-11-21', 4);
+            add('2026-11-22', 5);
+            add('2026-11-23', 5);
+            add('2026-11-24', 5);
             add('2026-11-25', 4, 4.50);
+            add('2026-11-26', 5);
+            add('2026-11-27', 5);
+            add('2026-11-28', 5);
+            add('2026-11-29', 4);
+            add('2026-11-30', 5);
+            // Grudzień 2026
+            add('2026-12-01', 5, 3.50, 2.87);
+            add('2026-12-02', 4);
+            add('2026-12-03', 5);
+            add('2026-12-04', 5);
+            add('2026-12-05', 5);
+            add('2026-12-06', 5);
+            add('2026-12-07', 5);
+            add('2026-12-08', 5);
+            add('2026-12-09', 4, 5.50);
+            add('2026-12-10', 5);
+            add('2026-12-11', 4, 4.30, null, false, 'gorączka');
+            add('2026-12-12', 5);
+            add('2026-12-13', 5);
+            add('2026-12-14', 4);
+            add('2026-12-15', 5);
+            add('2026-12-16', 4, 4.20);
+            add('2026-12-17', 5);
+            add('2026-12-18', 4);
+            add('2026-12-19', 5);
+            add('2026-12-20', 5);
             return data;
         }
 
@@ -1085,14 +1300,13 @@
                     span.classList.toggle('font-medium', !active);
                 }
             });
+            if (tabName === 'entry') renderDoseSensitivityAnalysis();
             if (tabName === 'history') renderHistoryList();
-            if (tabName === 'chart') {
-                renderChart();
-                renderDoseSensitivityAnalysis();
-            }
+            if (tabName === 'chart') renderChart();
             if (tabName === 'therapy') {
                 updateCalibrationUI();
                 updateDoseSuggestion();
+                updateEstimatedInr();
             }
         }
 
@@ -1157,6 +1371,8 @@
                 document.getElementById('dailyNoteInput').value = entry.note || '';
                 document.getElementById('heparinNoteInput').value = entry.heparinNote || '';
                 heparinSelected = Boolean(entry.heparin);
+                const delBtn = document.getElementById('deleteEntryBtn');
+                if (delBtn) delBtn.classList.remove('hidden');
             } else {
                 banner.className = 'rounded-2xl px-3.5 py-2.5 border flex items-center justify-between transition-all bg-amber-950/30 border-amber-800/50 text-amber-200';
                 icon.className = 'w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs shrink-0';
@@ -1170,6 +1386,8 @@
                 document.getElementById('dailyNoteInput').value = '';
                 document.getElementById('heparinNoteInput').value = '';
                 heparinSelected = false;
+                const delBtn = document.getElementById('deleteEntryBtn');
+                if (delBtn) delBtn.classList.add('hidden');
             }
 
             updateHeparinUI();
@@ -1177,7 +1395,10 @@
             updateInrPreview();
             updateLabComparison();
             checkHomeInrReminder();
+            checkBackupReminder();
             updateDoseSuggestion();
+            updateEstimatedInr();
+            renderDoseSensitivityAnalysis();
         }
 
         function selectDose(dose, updateCustom = true) {
@@ -1336,69 +1557,210 @@
             }
         }
 
-        // =========================================================================
-        // 4. SUGEROWANA DAWKA LEKU (2 LATA + OSTATNIE 3-5 DNI)
-        // =========================================================================
-        function updateDoseSuggestion() {
-            const pill = document.getElementById('doseSuggestionPill');
-            const badge = document.getElementById('therapySuggestedDoseBadge');
-            const breakdown = document.getElementById('therapyDoseBreakdown');
-            const allEntries = Object.values(entriesByDate).sort((a, b) => a.date.localeCompare(b.date));
-            if (!allEntries.length) return;
-
-            const todayDt = parseIsoDate(TODAY_STR);
-            const twoYearsAgo = new Date(todayDt);
-            twoYearsAgo.setDate(twoYearsAgo.getDate() - 730);
-            const twoYearsStr = formatDateIso(twoYearsAgo);
-
-            const last2y = allEntries.filter(e => e.date >= twoYearsStr && e.dose !== null && e.dose !== undefined);
-            const stableDoses = last2y.filter(e => {
-                const v = e.labInr !== null ? e.labInr : (config.calibrationEnabled ? applyDeviceCalibration(e.inr) : e.inr);
-                return v !== null && v >= config.minInr && v <= config.maxInr;
-            }).map(e => e.dose);
-
-            const avg2y = stableDoses.length ? stableDoses.reduce((s, v) => s + v, 0) / stableDoses.length : 4.6;
-            const recent14 = last2y.slice(-14).map(e => e.dose);
-            const avg14 = recent14.length ? recent14.reduce((s, v) => s + v, 0) / recent14.length : avg2y;
-            const recent3 = last2y.slice(-3).map(e => e.dose);
-            const avg3 = recent3.length ? recent3.reduce((s, v) => s + v, 0) / recent3.length : avg14;
-
-            const lastMeasured = allEntries.filter(e => e.inr !== null || e.labInr !== null).slice(-1)[0];
-            const lastInr = lastMeasured
-                ? (lastMeasured.labInr !== null ? lastMeasured.labInr : (config.calibrationEnabled ? applyDeviceCalibration(lastMeasured.inr) : lastMeasured.inr))
-                : 3.0;
-
-            const baseDose = avg2y * 0.55 + avg14 * 0.25 + avg3 * 0.20;
-            let rec = baseDose >= 4.55 ? 5 : 4;
-            if (lastInr > config.maxInr + 0.3) rec = 4;
-            else if (lastInr < config.minInr - 0.2) rec = 5;
-
-            suggestedDoseValue = rec;
-            if (pill) {
-                pill.textContent = `Sugestia: ${rec} mg`;
-                pill.classList.remove('hidden');
+        function checkBackupReminder() {
+            const banner = document.getElementById('backupReminderBanner');
+            const text = document.getElementById('backupReminderText');
+            if (!banner || !text) return;
+            try {
+                const lastIso = localStorage.getItem(STORAGE_KEY_LAST_BACKUP);
+                if (!lastIso) {
+                    text.textContent = 'Nie masz jeszcze kopii JSON — warto zapisać.';
+                    banner.classList.remove('hidden');
+                    return;
+                }
+                const days = Math.round((parseIsoDate(TODAY_STR) - parseIsoDate(lastIso)) / (1000 * 60 * 60 * 24));
+                if (days >= 30) {
+                    text.textContent = `Ostatnia kopia JSON była ${days} dni temu.`;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            } catch (e) {
+                banner.classList.add('hidden');
             }
-            if (badge) badge.textContent = `${rec} mg`;
-            if (breakdown) {
-                breakdown.innerHTML = `
-                    <div>&bull; Baza z 2 lat (w normie): <strong>${avg2y.toFixed(2)} mg</strong> (waga 55%)</div>
-                    <div>&bull; Średnia z ostatnich 14 wpisów: <strong>${avg14.toFixed(2)} mg</strong> (waga 25%)</div>
-                    <div>&bull; Ostatnie 3 dawki: <strong>${avg3.toFixed(2)} mg</strong> (waga 20%)</div>
-                    <div>&bull; Ostatnie INR (${lastMeasured ? formatDatePl(lastMeasured.date) : '—'}): <strong>${lastInr.toFixed(2)}</strong> (cel ${config.minInr.toFixed(1)}–${config.maxInr.toFixed(1)})</div>
+        }
+
+        function jumpToLastMeasurement() {
+            const measured = Object.values(entriesByDate)
+                .filter(e => (e.inr !== null && e.inr !== undefined) || (e.labInr !== null && e.labInr !== undefined))
+                .sort((a, b) => b.date.localeCompare(a.date));
+            if (!measured.length) {
+                showToast('Brak zapisanych pomiarów INR', 'info');
+                return;
+            }
+            const last = measured[0];
+            currentDateStr = last.date;
+            loadDayIntoForm(last.date);
+            showToast(`Przejście do pomiaru z ${formatDatePl(last.date)}`, 'info');
+        }
+
+        function confirmDeleteCurrentEntry() {
+            if (!entriesByDate[currentDateStr]) return;
+            document.getElementById('confirmModalTitle').textContent = 'Usunąć wpis dnia?';
+            document.getElementById('confirmModalText').textContent = `Czy na pewno chcesz usunąć wpis z dnia ${formatDatePl(currentDateStr)}?`;
+            confirmActionCallback = () => {
+                delete entriesByDate[currentDateStr];
+                saveState();
+                loadDayIntoForm(currentDateStr);
+                renderHistoryList();
+                showToast(`Usunięto wpis z ${formatDatePl(currentDateStr)}`, 'info');
+            };
+            document.getElementById('confirmModalOkBtn').onclick = () => {
+                if (confirmActionCallback) confirmActionCallback();
+                closeConfirmModal();
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmModal').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const m = document.getElementById('confirmModal');
+            if (m) {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+            confirmActionCallback = null;
+        }
+
+        function openEntryFromHistory(dateStr) {
+            currentDateStr = dateStr;
+            switchTab('entry');
+            loadDayIntoForm(dateStr);
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('historyListContainer');
+            if (!container) return;
+
+            let items = Object.values(entriesByDate).slice();
+
+            // Ustalenie zakresu dat dla wybranego okresu i przesunięcia strzałkami
+            const periodLabelEl = document.getElementById('historyPeriodLabel');
+            const prevBtn = document.getElementById('historyPrevBtn');
+            const nextBtn = document.getElementById('historyNextBtn');
+
+            const allDatesSorted = items.map(e => e.date).sort();
+            const baseIso = allDatesSorted.length ? (allDatesSorted[allDatesSorted.length - 1] >= TODAY_STR ? allDatesSorted[allDatesSorted.length - 1] : TODAY_STR) : TODAY_STR;
+            const baseDt = parseIsoDate(baseIso);
+
+            let startStr = null;
+            let endStr = null;
+
+            if (historyRange === 'all') {
+                if (periodLabelEl) periodLabelEl.textContent = 'Cała historia';
+                if (prevBtn) prevBtn.disabled = true;
+                if (nextBtn) nextBtn.disabled = true;
+            } else {
+                if (prevBtn) prevBtn.disabled = false;
+                if (nextBtn) nextBtn.disabled = historyOffset >= 0;
+
+                if (historyRange === 'week') {
+                    const endDt = new Date(baseDt);
+                    endDt.setDate(endDt.getDate() + (historyOffset * 7));
+                    const startDt = new Date(endDt);
+                    startDt.setDate(startDt.getDate() - 6);
+                    startStr = formatDateIso(startDt);
+                    endStr = formatDateIso(endDt);
+                    if (periodLabelEl) periodLabelEl.textContent = `${formatDatePl(startStr).slice(0, 5)} – ${formatDatePl(endStr)}`;
+                } else if (historyRange === 'month') {
+                    const targetMonth = new Date(baseDt.getFullYear(), baseDt.getMonth() + historyOffset, 1);
+                    const startDt = new Date(targetMonth.getFullYear(), targetMonth.getMonth(), 1);
+                    const endDt = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0);
+                    startStr = formatDateIso(startDt);
+                    endStr = formatDateIso(endDt);
+                    if (periodLabelEl) periodLabelEl.textContent = `${MONTHS_PL[targetMonth.getMonth()]} ${targetMonth.getFullYear()}`;
+                } else if (historyRange === '3m') {
+                    const endDt = new Date(baseDt.getFullYear(), baseDt.getMonth() + (historyOffset * 3) + 1, 0);
+                    const startDt = new Date(endDt.getFullYear(), endDt.getMonth() - 2, 1);
+                    startStr = formatDateIso(startDt);
+                    endStr = formatDateIso(endDt);
+                    if (periodLabelEl) periodLabelEl.textContent = `${MONTHS_PL[startDt.getMonth()].slice(0, 3)} ${startDt.getFullYear()} – ${MONTHS_PL[endDt.getMonth()].slice(0, 3)} ${endDt.getFullYear()}`;
+                } else if (historyRange === 'year') {
+                    const targetYear = baseDt.getFullYear() + historyOffset;
+                    startStr = `${targetYear}-01-01`;
+                    endStr = `${targetYear}-12-31`;
+                    if (periodLabelEl) periodLabelEl.textContent = `Rok ${targetYear}`;
+                }
+
+                if (startStr && endStr) {
+                    items = items.filter(e => e.date >= startStr && e.date <= endStr);
+                }
+            }
+
+            // Filtr wyszukiwarki
+            const searchEl = document.getElementById('historySearchInput');
+            const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+            if (q) {
+                items = items.filter(e => {
+                    const hay = `${e.date} ${formatDatePl(e.date)} ${e.dose ?? ''} ${e.inr ?? ''} ${e.labInr ?? ''} ${e.note || ''} ${e.heparin ? 'heparyna' : ''}`.toLowerCase();
+                    return hay.includes(q);
+                });
+            }
+
+            // Filtry szybkie
+            if (historyFilter === 'inr') {
+                items = items.filter(e => e.inr !== null && e.inr !== undefined);
+            } else if (historyFilter === 'lab') {
+                items = items.filter(e => e.labInr !== null && e.labInr !== undefined);
+            } else if (historyFilter === 'heparin') {
+                items = items.filter(e => e.heparin);
+            } else if (historyFilter === 'note') {
+                items = items.filter(e => e.note && e.note.trim().length > 0);
+            }
+
+            items.sort((a, b) => historySortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+
+            const summaryEl = document.getElementById('historySummarySubtitle');
+            if (summaryEl) {
+                summaryEl.textContent = `${items.length} wpisów`;
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs text-slate-500 py-8 bg-[#111827] border border-slate-800/80 rounded-2xl">Brak wpisów spełniających kryteria.</div>';
+                return;
+            }
+
+            container.innerHTML = items.map(e => {
+                const effInr = (e.labInr !== null && e.labInr !== undefined)
+                    ? e.labInr
+                    : (e.inr !== null && e.inr !== undefined ? (config.calibrationEnabled ? applyDeviceCalibration(e.inr) : e.inr) : null);
+                let inrClass = 'text-sky-400';
+                if (effInr !== null) {
+                    if (effInr < config.minInr) inrClass = 'text-amber-400';
+                    else if (effInr > config.maxInr) inrClass = 'text-rose-400';
+                    else inrClass = 'text-emerald-400';
+                }
+                const wd = WEEKDAYS_PL[parseIsoDate(e.date).getDay()].slice(0, 3);
+                let doseBadgeClass = 'bg-slate-800 text-slate-200 border border-slate-700';
+                if (e.dose !== null && e.dose !== undefined) {
+                    const d = Number(e.dose);
+                    if (d === 0) doseBadgeClass = 'bg-rose-950/70 text-rose-300 border border-rose-800/60';
+                    else if (d < 4) doseBadgeClass = 'bg-amber-950/70 text-amber-300 border border-amber-800/60';
+                    else if (d === 4) doseBadgeClass = 'bg-sky-950/70 text-sky-300 border border-sky-700/60';
+                    else if (d === 5) doseBadgeClass = 'bg-emerald-950/70 text-emerald-300 border border-emerald-700/60';
+                    else doseBadgeClass = 'bg-violet-950/70 text-violet-300 border border-violet-700/60';
+                }
+                return `
+                    <button type="button" onclick="openEntryFromHistory('${e.date}')"
+                        class="w-full text-left bg-[#111827] hover:bg-slate-800/70 border border-slate-800/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-100">${formatDatePl(e.date)}</span>
+                                <span class="text-[10px] text-slate-500">${wd}</span>
+                                ${e.heparin ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">✕ Hep.</span>' : ''}
+                            </div>
+                            ${e.note ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${e.note}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${e.inr !== null && e.inr !== undefined ? `<span class="text-xs font-bold ${inrClass}">DOM ${e.inr.toFixed(2)}</span>` : ''}
+                            ${e.labInr !== null && e.labInr !== undefined ? `<span class="text-xs font-bold text-red-400 bg-red-950/60 border border-red-800/50 px-1.5 py-0.5 rounded-lg">LAB ${e.labInr.toFixed(2)}</span>` : ''}
+                            <span class="text-xs font-bold px-2 py-1 rounded-lg ${doseBadgeClass}">${e.dose !== null && e.dose !== undefined ? e.dose + ' mg' : '—'}</span>
+                        </div>
+                    </button>
                 `;
-            }
+            }).join('');
         }
 
-        function applySuggestedDose() {
-            if (suggestedDoseValue !== null) {
-                selectDose(suggestedDoseValue);
-                showToast(`Ustawiono sugerowaną dawkę: ${suggestedDoseValue} mg`, 'info');
-            }
-        }
-
-        // =========================================================================
-        // 5. WIDOK HISTORIA
-        // =========================================================================
         function setHistoryRange(range) {
             historyRange = range;
             historyOffset = 0;
@@ -1413,7 +1775,7 @@
 
         function changeHistoryStep(delta) {
             if (historyRange === 'all') return;
-            historyOffset += delta;
+            historyOffset = Math.min(0, historyOffset + delta);
             renderHistoryList();
         }
 
@@ -1430,117 +1792,21 @@
 
         function toggleHistorySort() {
             historySortDesc = !historySortDesc;
-            document.getElementById('historySortLabel').textContent = historySortDesc ? 'Najnowsze' : 'Najstarsze';
-            document.getElementById('historySortIcon').className = historySortDesc
-                ? 'fa-solid fa-arrow-down-wide-short text-[10px] text-sky-400'
-                : 'fa-solid fa-arrow-up-short-wide text-[10px] text-sky-400';
+            const lbl = document.getElementById('historySortLabel');
+            if (lbl) lbl.textContent = historySortDesc ? 'Najnowsze' : 'Najstarsze';
             renderHistoryList();
         }
 
-        function getDoseColorClass(dose) {
-            if (dose === null || dose === undefined) return 'bg-slate-800 text-slate-400 border-slate-700';
-            if (dose === 0) return 'bg-rose-950/70 text-rose-300 border-rose-700/70';
-            if (dose <= 3) return 'bg-amber-950/70 text-amber-300 border-amber-700/70';
-            if (dose === 4) return 'bg-sky-950/70 text-sky-300 border-sky-700/70';
-            if (dose === 5) return 'bg-emerald-950/70 text-emerald-300 border-emerald-700/70';
-            return 'bg-violet-950/70 text-violet-300 border-violet-700/70';
-        }
-
-        function renderHistoryList() {
-            const container = document.getElementById('historyListContainer');
-            if (!container) return;
-
-            const todayDt = parseIsoDate(TODAY_STR);
-            let startStr = '2000-01-01';
-            let endStr = '2099-12-31';
-            let label = 'Wszystkie wpisy';
-
-            if (historyRange === 'week') {
-                const s = new Date(todayDt);
-                s.setDate(s.getDate() - 6 + historyOffset * 7);
-                const e = new Date(s);
-                e.setDate(e.getDate() + 6);
-                startStr = formatDateIso(s);
-                endStr = formatDateIso(e);
-                label = `${formatDatePl(startStr)} – ${formatDatePl(endStr)}`;
-            } else if (historyRange === 'month') {
-                const s = new Date(todayDt.getFullYear(), todayDt.getMonth() + historyOffset, 1);
-                const e = new Date(s.getFullYear(), s.getMonth() + 1, 0);
-                startStr = formatDateIso(s);
-                endStr = formatDateIso(e);
-                label = `${MONTHS_PL[s.getMonth()]} ${s.getFullYear()}`;
-            } else if (historyRange === '3m') {
-                const e = new Date(todayDt.getFullYear(), todayDt.getMonth() + 1 + historyOffset * 3, 0);
-                const s = new Date(e.getFullYear(), e.getMonth() - 2, 1);
-                startStr = formatDateIso(s);
-                endStr = formatDateIso(e);
-                label = `${formatDatePl(startStr).slice(3)} – ${formatDatePl(endStr).slice(3)}`;
-            } else if (historyRange === 'year') {
-                const y = todayDt.getFullYear() + historyOffset;
-                startStr = `${y}-01-01`;
-                endStr = `${y}-12-31`;
-                label = `Rok ${y}`;
-            }
-
-            document.getElementById('historyPeriodLabel').textContent = label;
-            document.getElementById('historyPrevBtn').disabled = historyRange === 'all';
-            document.getElementById('historyNextBtn').disabled = historyRange === 'all';
-
-            const query = (document.getElementById('historySearchInput').value || '').trim().toLowerCase();
-            let items = Object.values(entriesByDate).filter(e => e.date >= startStr && e.date <= endStr);
-
-            if (historyFilter === 'inr') items = items.filter(e => e.inr !== null || e.labInr !== null);
-            else if (historyFilter === 'lab') items = items.filter(e => e.labInr !== null && e.labInr !== undefined);
-            else if (historyFilter === 'heparin') items = items.filter(e => e.heparin);
-            else if (historyFilter === 'note') items = items.filter(e => (e.note || '').trim().length > 0);
-
-            if (query) {
-                items = items.filter(e =>
-                    e.date.includes(query) ||
-                    formatDatePl(e.date).includes(query) ||
-                    String(e.dose ?? '').includes(query) ||
-                    String(e.inr ?? '').includes(query) ||
-                    String(e.labInr ?? '').includes(query) ||
-                    (e.note || '').toLowerCase().includes(query)
-                );
-            }
-
-            items.sort((a, b) => historySortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
-            const inrCount = items.filter(e => e.inr !== null || e.labInr !== null).length;
-            document.getElementById('historySummarySubtitle').textContent = `${items.length} wpisów • ${inrCount} pomiarów INR`;
-
-            if (!items.length) {
-                container.innerHTML = `<div class="bg-[#111827] border border-slate-800/80 rounded-2xl p-6 text-center text-xs text-slate-500">Brak wpisów w wybranym zakresie.</div>`;
-                return;
-            }
-
-            container.innerHTML = items.map(e => {
-                const wd = WEEKDAYS_PL[parseIsoDate(e.date).getDay()].slice(0, 3);
-                const doseCls = getDoseColorClass(e.dose);
-                return `
-                <button type="button" onclick="currentDateStr='${e.date}'; loadDayIntoForm('${e.date}'); switchTab('entry');"
-                    class="w-full text-left bg-[#111827] hover:bg-slate-800/70 border border-slate-800/80 rounded-2xl px-3 py-2.5 flex items-center gap-3 transition">
-                    <div class="w-12 h-10 rounded-xl border font-extrabold text-sm flex items-center justify-center shrink-0 ${doseCls}">
-                        ${e.dose !== null && e.dose !== undefined ? e.dose + ' mg' : '—'}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-slate-100">${formatDatePl(e.date)}</span>
-                            <span class="text-[10px] text-slate-500 bg-slate-800/80 px-1.5 py-0.5 rounded">${wd}</span>
-                        </div>
-                        ${e.note ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${e.note}</div>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        ${e.heparin ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">✕</span>` : ''}
-                        ${e.inr !== null && e.inr !== undefined ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-sky-950/80 text-sky-300 border border-sky-800/60">DOM ${e.inr.toFixed(2)}</span>` : ''}
-                        ${e.labInr !== null && e.labInr !== undefined ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-red-950/80 text-red-300 border border-red-800/60">LAB ${e.labInr.toFixed(2)}</span>` : ''}
-                    </div>
-                </button>`;
-            }).join('');
+        function exportJSON() {
+            const payload = JSON.stringify({ config, entriesByDate }, null, 2);
+            downloadBlob(payload, `dziennik_inr_${TODAY_STR}.json`, 'application/json');
+            try { localStorage.setItem(STORAGE_KEY_LAST_BACKUP, TODAY_STR); } catch (e) {}
+            checkBackupReminder();
+            showToast('Zapisano kopię JSON w folderze Pobrane', 'success');
         }
 
         // =========================================================================
-        // 6. WIDOK WYKRES
+        // 5. WYKRES TRENDU INR (OKNA CZASOWE, KOREKTA, DAWKA LEKU)
         // =========================================================================
         function setChartPeriod(period) {
             chartPeriod = period;
@@ -1555,93 +1821,134 @@
         }
 
         function shiftChartWindow(delta) {
-            if (chartPeriod === 'all') return;
-            chartWindowOffset += delta;
-            if (chartWindowOffset > 0) chartWindowOffset = 0;
+            chartWindowOffset = Math.min(0, chartWindowOffset + delta);
             renderChart();
         }
 
         function toggleChartCalibrated() {
             chartUseCalibrated = !chartUseCalibrated;
-            const btn = document.getElementById('chartCalibratedToggle');
-            btn.textContent = chartUseCalibrated ? 'INR: Po korekcie' : 'INR: Surowe';
-            btn.className = chartUseCalibrated
-                ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-950/80 text-sky-300 border border-sky-700 transition truncate'
-                : 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition truncate';
+            updateChartCalibratedButton();
             renderChart();
+        }
+
+        function updateChartCalibratedButton() {
+            const btn = document.getElementById('chartCalibratedToggle');
+            if (!btn) return;
+            const sign = config.calibrationOffsetPercent >= 0 ? '+' : '';
+            if (chartUseCalibrated) {
+                btn.innerHTML = `INR: Po korekcie <span class="whitespace-nowrap">(${sign}${config.calibrationOffsetPercent}%)</span>`;
+                btn.className = 'px-2 py-2 rounded-lg text-[11px] font-semibold leading-tight text-center bg-sky-950/80 text-sky-300 border border-sky-700/70 transition';
+            } else {
+                btn.textContent = 'INR: Surowe';
+                btn.className = 'px-2 py-2 rounded-lg text-[11px] font-semibold leading-tight text-center bg-slate-800 text-slate-300 border border-slate-700 transition';
+            }
         }
 
         function toggleChartShowDose() {
             chartShowDose = !chartShowDose;
             const btn = document.getElementById('chartDoseToggle');
-            btn.textContent = chartShowDose ? 'Dawka mg: Widoczna' : 'Dawka mg: Ukryta';
-            btn.className = chartShowDose
-                ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-950/70 text-amber-300 border border-amber-700/70 transition truncate'
-                : 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition truncate';
-            document.getElementById('legendDoseItem').classList.toggle('hidden', !chartShowDose);
+            const legendItem = document.getElementById('legendDoseItem');
+            if (btn) {
+                btn.textContent = chartShowDose ? 'Dawka mg: Pokazana' : 'Dawka mg: Ukryta';
+                btn.className = chartShowDose
+                    ? 'px-2 py-2 rounded-lg text-[11px] font-semibold leading-tight text-center bg-amber-950/70 text-amber-300 border border-amber-700/70 transition'
+                    : 'px-2 py-2 rounded-lg text-[11px] font-semibold leading-tight text-center bg-slate-800 text-slate-300 border border-slate-700 transition';
+            }
+            if (legendItem) legendItem.classList.toggle('hidden', !chartShowDose);
             renderChart();
         }
 
         function renderChart() {
+            updateChartCalibratedButton();
             const canvas = document.getElementById('inrTrendChart');
             if (!canvas) return;
 
-            const todayDt = parseIsoDate(TODAY_STR);
-            const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
-            let items = Object.values(entriesByDate).sort((a, b) => a.date.localeCompare(b.date));
+            const allEntries = Object.values(entriesByDate).sort((a, b) => a.date.localeCompare(b.date));
+            if (allEntries.length === 0) return;
 
-            if (chartPeriod !== 'all') {
-                const m = monthsMap[chartPeriod] || 3;
-                const endDt = new Date(todayDt);
-                endDt.setMonth(endDt.getMonth() + chartWindowOffset * m);
-                const startDt = new Date(endDt);
-                startDt.setMonth(startDt.getMonth() - m);
-                const startStr = formatDateIso(startDt);
-                const endStr = formatDateIso(endDt);
-                items = items.filter(e => e.date >= startStr && e.date <= endStr);
-                document.getElementById('chartWindowRangeLabel').textContent = `${formatDatePl(startStr)} – ${formatDatePl(endStr)}`;
-                document.getElementById('chartShiftForwardBtn').disabled = chartWindowOffset >= 0;
+            const latestIso = allEntries[allEntries.length - 1].date >= TODAY_STR
+                ? allEntries[allEntries.length - 1].date
+                : TODAY_STR;
+            let endDt = parseIsoDate(latestIso);
+            let startDt = parseIsoDate(latestIso);
+
+            const navRow = document.getElementById('chartWindowNavRow');
+            const fwdBtn = document.getElementById('chartShiftForwardBtn');
+            const rangeLbl = document.getElementById('chartWindowRangeLabel');
+
+            if (chartPeriod === 'all') {
+                startDt = parseIsoDate(allEntries[0].date);
+                if (navRow) navRow.classList.add('hidden');
             } else {
-                document.getElementById('chartWindowRangeLabel').textContent = 'Cała historia (2023–2026)';
-                document.getElementById('chartShiftForwardBtn').disabled = true;
+                if (navRow) navRow.classList.remove('hidden');
+                const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
+                const mStep = monthsMap[chartPeriod] || 3;
+                endDt.setMonth(endDt.getMonth() + (chartWindowOffset * mStep));
+                startDt = new Date(endDt);
+                startDt.setMonth(startDt.getMonth() - mStep);
+                if (fwdBtn) fwdBtn.disabled = chartWindowOffset >= 0;
             }
 
-            const measured = items.filter(e => e.inr !== null || e.labInr !== null);
+            const startStr = formatDateIso(startDt);
+            const endStr = formatDateIso(endDt);
+            if (rangeLbl) rangeLbl.textContent = `${formatDatePl(startStr)} – ${formatDatePl(endStr)}`;
+
+            const windowEntries = allEntries.filter(e => e.date >= startStr && e.date <= endStr);
+            const chartDataEntries = chartShowDose
+                ? windowEntries
+                : windowEntries.filter(e => e.inr !== null || e.labInr !== null);
+
+            const labels = chartDataEntries.map(e => formatDatePl(e.date).slice(0, 5));
+            const domData = chartDataEntries.map(e => {
+                if (e.inr === null || e.inr === undefined) return null;
+                return Number((chartUseCalibrated ? applyDeviceCalibration(e.inr) : e.inr).toFixed(2));
+            });
+            const labData = chartDataEntries.map(e => {
+                if (e.labInr === null || e.labInr === undefined) return null;
+                return Number(e.labInr.toFixed(2));
+            });
+            const doseData = chartDataEntries.map(e => (e.dose !== null && e.dose !== undefined) ? Number(e.dose) : null);
+
+            const measured = windowEntries.filter(e => e.inr !== null || e.labInr !== null);
             const effValues = measured.map(e => {
                 if (e.labInr !== null && e.labInr !== undefined) return e.labInr;
                 return chartUseCalibrated ? applyDeviceCalibration(e.inr) : e.inr;
-            }).filter(v => v !== null);
+            }).filter(v => v !== null && !isNaN(v));
 
             const inRange = effValues.filter(v => v >= config.minInr && v <= config.maxInr).length;
             const ttr = effValues.length ? Math.round((inRange / effValues.length) * 100) : 0;
             const avgInr = effValues.length ? (effValues.reduce((s, v) => s + v, 0) / effValues.length).toFixed(2) : '--';
-            const dosed = items.filter(e => e.dose !== null && e.dose !== undefined);
-            const avgDose = dosed.length ? (dosed.reduce((s, e) => s + e.dose, 0) / dosed.length).toFixed(2) + ' mg' : '--';
+            const dosed = windowEntries.filter(e => e.dose !== null && e.dose !== undefined);
+            const avgDose = dosed.length ? (dosed.reduce((s, e) => s + Number(e.dose), 0) / dosed.length).toFixed(2) + ' mg' : '--';
 
-            document.getElementById('chartStatTtr').textContent = `${ttr}%`;
-            document.getElementById('chartStatAvgInr').textContent = avgInr;
-            document.getElementById('chartStatAvgDose').textContent = avgDose;
+            const ttrEl = document.getElementById('chartStatTtr');
+            const avgInrEl = document.getElementById('chartStatAvgInr');
+            const avgDoseEl = document.getElementById('chartStatAvgDose');
+            if (ttrEl) ttrEl.textContent = effValues.length ? `${ttr}%` : '--%';
+            if (avgInrEl) avgInrEl.textContent = avgInr;
+            if (avgDoseEl) avgDoseEl.textContent = avgDose;
+
+            if (inrChartInstance) inrChartInstance.destroy();
 
             const datasets = [
                 {
-                    label: chartUseCalibrated ? 'DOM (skorygowane)' : 'DOM',
-                    data: measured.map(e => e.inr !== null ? Number((chartUseCalibrated ? applyDeviceCalibration(e.inr) : e.inr).toFixed(2)) : null),
+                    label: chartUseCalibrated ? 'INR DOM (po korekcie)' : 'INR DOM (surowe)',
+                    data: domData,
                     borderColor: '#38bdf8',
                     backgroundColor: '#38bdf8',
                     borderWidth: 2,
-                    pointRadius: 2.5,
+                    pointRadius: 3.5,
                     pointHoverRadius: 5,
                     spanGaps: true,
-                    tension: 0.2,
+                    tension: 0.25,
                     yAxisID: 'y'
                 },
                 {
-                    label: 'LAB',
-                    data: measured.map(e => e.labInr !== null ? Number(e.labInr.toFixed(2)) : null),
+                    label: 'INR LAB',
+                    data: labData,
                     borderColor: '#ef4444',
                     backgroundColor: '#ef4444',
-                    pointStyle: 'rectRot',
-                    pointRadius: 5,
+                    pointRadius: 5.5,
                     pointHoverRadius: 7,
                     showLine: false,
                     yAxisID: 'y'
@@ -1652,23 +1959,18 @@
                 datasets.push({
                     type: 'bar',
                     label: 'Dawka (mg)',
-                    data: measured.map(e => e.dose !== null ? e.dose : 0),
+                    data: doseData,
                     backgroundColor: 'rgba(251, 191, 36, 0.28)',
                     borderColor: 'rgba(251, 191, 36, 0.55)',
                     borderWidth: 1,
                     borderRadius: 3,
-                    barPercentage: 0.5,
                     yAxisID: 'yDose'
                 });
             }
 
-            if (inrChartInstance) inrChartInstance.destroy();
             inrChartInstance = new Chart(canvas.getContext('2d'), {
                 type: 'line',
-                data: {
-                    labels: measured.map(e => formatDatePl(e.date).slice(0, 5)),
-                    datasets
-                },
+                data: { labels, datasets },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
@@ -1683,7 +1985,7 @@
                                     yMin: config.minInr,
                                     yMax: config.maxInr,
                                     backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                                    borderColor: 'rgba(16, 185, 129, 0.4)',
+                                    borderColor: 'rgba(16, 185, 129, 0.45)',
                                     borderWidth: 1
                                 }
                             }
@@ -1692,170 +1994,173 @@
                     scales: {
                         x: {
                             grid: { color: 'rgba(51, 65, 85, 0.25)' },
-                            ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 8 }
+                            ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
                         },
                         y: {
+                            position: 'left',
                             min: 1.0,
                             suggestedMax: 6.0,
                             grid: { color: 'rgba(51, 65, 85, 0.35)' },
-                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                            ticks: { color: '#cbd5e1', font: { size: 10 } }
                         },
-                        yDose: {
-                            display: chartShowDose,
-                            position: 'right',
-                            min: 0,
-                            max: 10,
-                            grid: { display: false },
-                            ticks: { color: '#fbbf24', font: { size: 10 } }
-                        }
+                        ...(chartShowDose ? {
+                            yDose: {
+                                position: 'right',
+                                min: 0,
+                                max: 8,
+                                grid: { display: false },
+                                ticks: { color: '#fbbf24', font: { size: 9 }, stepSize: 2 }
+                            }
+                        } : {})
                     }
                 }
             });
         }
 
         // =========================================================================
-        // 7. WIDOK TERAPIA (KOREKCJA APARATU, ZAKRES DOCELOWY, EKSPORT)
+        // 6. KALIBRACJA APARATU, ZAKRES DOCELOWY I EKSPORT / IMPORT
         // =========================================================================
-        function toggleCalibrationEnabled() {
-            config.calibrationEnabled = !config.calibrationEnabled;
-            saveState();
-            updateCalibrationUI();
-            updateInrPreview();
-        }
-
-        function setCalibrationOffset(val) {
-            config.calibrationOffsetPercent = Number(val);
-            saveState();
-            updateCalibrationUI();
-            updateInrPreview();
-        }
-
-        function adjustCalibrationOffset(delta) {
-            const next = Math.max(-15, Math.min(35, config.calibrationOffsetPercent + delta));
-            setCalibrationOffset(next);
-        }
-
-        function onCalibrationSliderChange(val) {
-            setCalibrationOffset(Number(val));
-        }
-
         function updateCalibrationUI() {
             const btn = document.getElementById('calibrationEnabledBtn');
+            const disp = document.getElementById('calibrationOffsetDisplay');
+            const slider = document.getElementById('calibrationSlider');
+            const exOut = document.getElementById('calibrationExampleOutput');
+            const minEl = document.getElementById('therapyMinInr');
+            const maxEl = document.getElementById('therapyMaxInr');
+
+            const sign = config.calibrationOffsetPercent >= 0 ? '+' : '';
+            if (disp) disp.textContent = `${sign}${config.calibrationOffsetPercent}%`;
+            if (slider) slider.value = config.calibrationOffsetPercent;
+            if (exOut) exOut.textContent = applyDeviceCalibration(3.60).toFixed(2);
+            if (minEl) minEl.value = config.minInr;
+            if (maxEl) maxEl.value = config.maxInr;
+
             if (btn) {
                 btn.textContent = config.calibrationEnabled ? 'Włączona' : 'Wyłączona';
                 btn.className = config.calibrationEnabled
                     ? 'px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-sky-950/70 border-sky-600 text-sky-300'
                     : 'px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-800 border-slate-700 text-slate-400';
             }
-            const sign = config.calibrationOffsetPercent >= 0 ? '+' : '';
-            document.getElementById('calibrationOffsetDisplay').textContent = `${sign}${config.calibrationOffsetPercent}%`;
-            document.getElementById('calibrationSlider').value = config.calibrationOffsetPercent;
-            const ex = applyDeviceCalibration(3.60);
-            document.getElementById('calibrationExampleOutput').textContent = ex !== null ? ex.toFixed(2) : '3.60';
-            document.getElementById('therapyMinInr').value = config.minInr;
-            document.getElementById('therapyMaxInr').value = config.maxInr;
 
-            // Sugerowany współczynnik na podstawie par DOM vs LAB (mediana + odrzucenie outlierów >25 pp)
+            // Analiza par DOM vs LAB
             const pairs = Object.values(entriesByDate)
-                .filter(e => e.inr !== null && e.inr > 0 && e.labInr !== null && e.labInr > 0)
-                .map(e => ({
-                    date: e.date,
-                    home: e.inr,
-                    lab: e.labInr,
-                    pct: ((e.inr - e.labInr) / e.labInr) * 100
-                }))
+                .filter(e => e.inr !== null && e.inr !== undefined && e.labInr !== null && e.labInr !== undefined && e.labInr > 0)
                 .sort((a, b) => b.date.localeCompare(a.date));
 
-            const valEl = document.getElementById('suggestedCalibrationValue');
-            const subEl = document.getElementById('suggestedCalibrationSub');
-            const listEl = document.getElementById('suggestedCalibrationPairsList');
+            const sugSub = document.getElementById('suggestedCalibrationSub');
+            const sugVal = document.getElementById('suggestedCalibrationValue');
+            const sugList = document.getElementById('suggestedCalibrationPairsList');
 
-            if (!pairs.length) {
+            if (pairs.length === 0) {
                 suggestedCalibrationValue = null;
-                valEl.textContent = '--';
-                subEl.textContent = 'Brak równoległych pomiarów DOM i LAB.';
-                listEl.innerHTML = '';
-                return;
+                if (sugSub) sugSub.textContent = 'Brak par DOM + LAB z tego samego dnia.';
+                if (sugVal) sugVal.textContent = '--';
+                if (sugList) sugList.innerHTML = '';
+            } else {
+                const diffsPct = pairs.map(p => ((p.inr - p.labInr) / p.labInr) * 100);
+                const avgPct = Math.round(diffsPct.reduce((s, v) => s + v, 0) / diffsPct.length);
+                suggestedCalibrationValue = avgPct;
+                if (sugSub) sugSub.textContent = `Na podstawie ${pairs.length} par DOM vs LAB`;
+                if (sugVal) sugVal.textContent = `${avgPct >= 0 ? '+' : ''}${avgPct}%`;
+                if (sugList) {
+                    sugList.innerHTML = pairs.slice(0, 5).map(p => {
+                        const pct = (((p.inr - p.labInr) / p.labInr) * 100).toFixed(1);
+                        return `<div>${formatDatePl(p.date)}: DOM <strong>${p.inr.toFixed(2)}</strong> vs LAB <strong>${p.labInr.toFixed(2)}</strong> (${Number(pct) >= 0 ? '+' : ''}${pct}%)</div>`;
+                    }).join('');
+                }
             }
+            updateChartCalibratedButton();
+            updateInrPreview();
+        }
 
-            const sortedPcts = pairs.map(p => p.pct).sort((a, b) => a - b);
-            const mid = Math.floor(sortedPcts.length / 2);
-            const median = sortedPcts.length % 2 === 0 ? (sortedPcts[mid - 1] + sortedPcts[mid]) / 2 : sortedPcts[mid];
-            const clean = pairs.filter(p => Math.abs(p.pct - median) <= 25);
-            const avgClean = clean.length ? clean.reduce((s, p) => s + p.pct, 0) / clean.length : median;
-            suggestedCalibrationValue = Math.round(avgClean);
+        function toggleCalibrationEnabled() {
+            config.calibrationEnabled = !config.calibrationEnabled;
+            saveState();
+            updateCalibrationUI();
+            renderChart();
+            updateEstimatedInr();
+        }
 
-            valEl.textContent = `${suggestedCalibrationValue >= 0 ? '+' : ''}${suggestedCalibrationValue}%`;
-            subEl.textContent = `Na podstawie ${clean.length} z ${pairs.length} par DOM vs LAB`;
-            listEl.innerHTML = pairs.map(p => {
-                const isOutlier = Math.abs(p.pct - median) > 25;
-                return `<div class="${isOutlier ? 'line-through text-slate-600' : 'text-slate-400'}">${formatDatePl(p.date)}: DOM ${p.home.toFixed(2)} / LAB ${p.lab.toFixed(2)} (${p.pct >= 0 ? '+' : ''}${p.pct.toFixed(0)}%)${isOutlier ? ' odstające' : ''}</div>`;
-            }).join('');
+        function adjustCalibrationOffset(delta) {
+            config.calibrationOffsetPercent = Math.max(-15, Math.min(35, config.calibrationOffsetPercent + delta));
+            saveState();
+            updateCalibrationUI();
+            renderChart();
+            updateEstimatedInr();
+        }
+
+        function onCalibrationSliderChange(val) {
+            config.calibrationOffsetPercent = Number(val);
+            saveState();
+            updateCalibrationUI();
+            renderChart();
+            updateEstimatedInr();
+        }
+
+        function setCalibrationOffset(val) {
+            config.calibrationOffsetPercent = Number(val);
+            saveState();
+            updateCalibrationUI();
+            renderChart();
+            updateEstimatedInr();
         }
 
         function applySuggestedCalibration() {
             if (suggestedCalibrationValue === null) return;
-            setCalibrationOffset(suggestedCalibrationValue);
-            showToast(`Zastosowano współczynnik ${suggestedCalibrationValue >= 0 ? '+' : ''}${suggestedCalibrationValue}%`, 'success');
-        }
-
-        function setTargetRange(minVal, maxVal) {
-            config.minInr = Number(minVal);
-            config.maxInr = Number(maxVal);
+            config.calibrationOffsetPercent = Math.max(-15, Math.min(35, suggestedCalibrationValue));
+            config.calibrationEnabled = true;
             saveState();
             updateCalibrationUI();
+            renderChart();
+            updateEstimatedInr();
+            showToast(`Ustawiono korektę ${config.calibrationOffsetPercent >= 0 ? '+' : ''}${config.calibrationOffsetPercent}%`, 'success');
+        }
+
+        function setTargetRange(minV, maxV) {
+            config.minInr = Number(minV);
+            config.maxInr = Number(maxV);
+            saveState();
+            updateCalibrationUI();
+            renderChart();
             updateDoseSuggestion();
-            showToast(`Ustawiono zakres ${minVal.toFixed(1)} – ${maxVal.toFixed(1)}`, 'success');
+            showToast(`Zakres docelowy: ${minV.toFixed(1)} – ${maxV.toFixed(1)}`, 'success');
         }
 
         function saveCustomTargetRange() {
             const minV = parseFloat(document.getElementById('therapyMinInr').value);
             const maxV = parseFloat(document.getElementById('therapyMaxInr').value);
-            if (!isNaN(minV) && !isNaN(maxV) && maxV > minV) {
+            if (!isNaN(minV) && !isNaN(maxV) && minV < maxV) {
                 setTargetRange(minV, maxV);
             }
         }
 
-        // =========================================================================
-        // 8. EKSPORT CSV / JSON, IMPORT I RESET Z PDF
-        // =========================================================================
         function exportCSV() {
-            const rows = [['Data', 'Dawka (mg)', 'INR DOM', 'INR LAB', 'Heparyna', 'Notatka']];
-            Object.values(entriesByDate).sort((a, b) => a.date.localeCompare(b.date)).forEach(e => {
-                rows.push([
-                    e.date,
-                    e.dose ?? '',
-                    e.inr ?? '',
-                    e.labInr ?? '',
-                    e.heparin ? 'TAK' : '',
-                    `"${(e.note || '').replace(/"/g, '""')}"`
-                ]);
-            });
-            downloadBlob(rows.map(r => r.join(';')).join('\n'), `dziennik_inr_${TODAY_STR}.csv`, 'text/csv;charset=utf-8');
-            showToast('Wyeksportowano CSV do folderu Pobrane', 'success');
-        }
-
-        function exportJSON() {
-            const payload = JSON.stringify({ config, entriesByDate }, null, 2);
-            downloadBlob(payload, `dziennik_inr_${TODAY_STR}.json`, 'application/json');
-            showToast('Zapisano kopię JSON w folderze Pobrane', 'success');
+            const header = 'Data;Dawka_mg;INR_DOM;INR_LAB;Heparyna;Notatka\n';
+            const rows = Object.values(entriesByDate)
+                .sort((a, b) => a.date.localeCompare(b.date))
+                .map(e => `${e.date};${e.dose ?? ''};${e.inr ?? ''};${e.labInr ?? ''};${e.heparin ? 'TAK' : ''};"${(e.note || '').replace(/"/g, '""')}"`)
+                .join('\n');
+            downloadBlob('\uFEFF' + header + rows, `dziennik_inr_${TODAY_STR}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Zapisano plik CSV w folderze Pobrane', 'success');
         }
 
         function importJSON(event) {
-            const file = event.target.files[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (ev) => {
+            reader.onload = function (e) {
                 try {
-                    const parsed = JSON.parse(ev.target.result);
+                    const parsed = JSON.parse(e.target.result);
                     if (parsed.entriesByDate) entriesByDate = parsed.entriesByDate;
                     if (parsed.config) config = { ...config, ...parsed.config };
                     saveState();
                     loadDayIntoForm(currentDateStr);
                     updateCalibrationUI();
-                    showToast('Wczytano kopię JSON', 'success');
-                } catch (e) {
-                    showToast('Nieprawidłowy plik JSON', 'error');
+                    renderHistoryList();
+                    renderChart();
+                    showToast('Wczytano kopię zapasową JSON', 'success');
+                } catch (err) {
+                    showToast('Błąd odczytu pliku JSON', 'error');
                 }
             };
             reader.readAsText(file);
@@ -1863,14 +2168,15 @@
         }
 
         function confirmRestorePdfData() {
-            document.getElementById('confirmModalTitle').textContent = 'Przywrócić dane z PDF?';
-            document.getElementById('confirmModalText').textContent = 'Spowoduje to nadpisanie bieżącej historii danymi bazowymi z lat 2023–2026.';
+            document.getElementById('confirmModalTitle').textContent = 'Przywrócić dane bazowe z PDF?';
+            document.getElementById('confirmModalText').textContent = 'Zastąpi to obecne wpisy danymi bazowymi z arkuszy PDF (wraz z okresem lipiec–grudzień 2026).';
             confirmActionCallback = () => {
                 entriesByDate = getDefaultPdfEntries();
                 saveState();
                 loadDayIntoForm(currentDateStr);
-                renderHistoryList();
                 updateCalibrationUI();
+                renderHistoryList();
+                renderChart();
                 showToast('Przywrócono dane bazowe z PDF', 'success');
             };
             document.getElementById('confirmModalOkBtn').onclick = () => {
@@ -1881,9 +2187,118 @@
             document.getElementById('confirmModal').classList.add('flex');
         }
 
-        function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            document.getElementById('confirmModal').classList.remove('flex');
+        // =========================================================================
+        // 7. SUGEROWANA DAWKA LEKU I SZACOWANE AKTUALNE INR
+        // =========================================================================
+        function updateDoseSuggestion() {
+            const all = Object.values(entriesByDate).sort((a, b) => a.date.localeCompare(b.date));
+            const measured = all.filter(e => e.inr !== null || e.labInr !== null);
+            const pill = document.getElementById('doseSuggestionPill');
+            const badge = document.getElementById('therapySuggestedDoseBadge');
+            const box = document.getElementById('therapyDoseBreakdown');
+
+            if (measured.length === 0) {
+                suggestedDoseValue = null;
+                if (pill) pill.classList.add('hidden');
+                if (badge) badge.textContent = '-- mg';
+                return;
+            }
+
+            const last = measured[measured.length - 1];
+            const lastEff = (last.labInr !== null && last.labInr !== undefined)
+                ? last.labInr
+                : (config.calibrationEnabled ? applyDeviceCalibration(last.inr) : last.inr);
+
+            const targetMid = (config.minInr + config.maxInr) / 2;
+            const stableDoses = all.filter(e => e.dose !== null && !e.heparin && Number(e.dose) >= 3 && Number(e.dose) <= 6).map(e => Number(e.dose));
+            const avgBase = stableDoses.length ? (stableDoses.reduce((s, v) => s + v, 0) / stableDoses.length) : 4.7;
+
+            let sug = avgBase;
+            let reason = 'Dawka podtrzymująca (INR w zakresie docelowym).';
+            if (lastEff > config.maxInr + 1.0) {
+                sug = 3;
+                reason = 'Znacznie podwyższone INR – orientacyjne chwilowe zmniejszenie dawki.';
+            } else if (lastEff > config.maxInr) {
+                sug = 4;
+                reason = 'INR powyżej zakresu docelowego – orientacyjne obniżenie do 4 mg.';
+            } else if (lastEff < config.minInr) {
+                sug = 5;
+                reason = 'INR poniżej zakresu docelowego – orientacyjne utrzymanie 5 mg.';
+            } else {
+                sug = Math.round(avgBase) === 4 ? 4 : 5;
+            }
+
+            suggestedDoseValue = sug;
+            if (pill) {
+                pill.textContent = `Sugestia: ${sug} mg`;
+                pill.classList.remove('hidden');
+            }
+            if (badge) badge.textContent = `${sug} mg`;
+            if (box) {
+                box.innerHTML = `
+                    <div>&bull; Ostatni pomiar (${formatDatePl(last.date)}): <strong>${lastEff.toFixed(2)}</strong> (cel: ${config.minInr.toFixed(1)}–${config.maxInr.toFixed(1)}, środek ${targetMid.toFixed(2)})</div>
+                    <div>&bull; Średnia stabilna dawka bazowa: <strong>${avgBase.toFixed(2)} mg</strong></div>
+                    <div>&bull; Wniosek: ${reason}</div>
+                `;
+            }
+        }
+
+        function applySuggestedDose() {
+            if (suggestedDoseValue !== null) {
+                selectDose(suggestedDoseValue);
+                showToast(`Ustawiono sugerowaną dawkę: ${suggestedDoseValue} mg`, 'info');
+            }
+        }
+
+        function updateEstimatedInr() {
+            const valEl = document.getElementById('estimatedInrValue');
+            const descEl = document.getElementById('estimatedInrDesc');
+            const subEl = document.getElementById('estimatedInrSub');
+            const badgeEl = document.getElementById('therapyEstimatedInrBadge');
+            const breakEl = document.getElementById('therapyEstimatedInrBreakdown');
+
+            const all = Object.values(entriesByDate).sort((a, b) => a.date.localeCompare(b.date));
+            const measured = all.filter(e => e.inr !== null || e.labInr !== null);
+            if (!measured.length) {
+                if (valEl) valEl.textContent = '--';
+                if (badgeEl) badgeEl.textContent = '--';
+                return;
+            }
+
+            const last = measured[measured.length - 1];
+            const baseInr = (last.labInr !== null && last.labInr !== undefined)
+                ? last.labInr
+                : (config.calibrationEnabled ? applyDeviceCalibration(last.inr) : last.inr);
+
+            const stableDoses = all.filter(e => e.dose !== null && !e.heparin && Number(e.dose) >= 3 && Number(e.dose) <= 6).map(e => Number(e.dose));
+            const avgBase = stableDoses.length ? (stableDoses.reduce((s, v) => s + v, 0) / stableDoses.length) : 4.7;
+
+            const sinceEntries = all.filter(e => e.date > last.date && e.date <= TODAY_STR);
+            const recentDoses = sinceEntries.filter(e => e.dose !== null).map(e => Number(e.dose));
+            const hasHep = sinceEntries.some(e => e.heparin);
+
+            let doseShift = 0;
+            if (recentDoses.length > 0) {
+                const avgRecent = recentDoses.reduce((s, v) => s + v, 0) / recentDoses.length;
+                doseShift = (avgRecent - avgBase) * 0.45;
+            }
+            const est = Math.max(1.0, Math.min(8.0, baseInr + doseShift));
+            const estStr = est.toFixed(2);
+            const diffDays = Math.round((parseIsoDate(TODAY_STR) - parseIsoDate(last.date)) / (1000 * 60 * 60 * 24));
+
+            if (valEl) valEl.textContent = estStr;
+            if (subEl) subEl.textContent = `${diffDays} dni od pomiaru`;
+            if (descEl) descEl.textContent = `Baza: ${baseInr.toFixed(2)} (${formatDatePl(last.date)})${hasHep ? ' • uwaga: heparyna' : ''} • korekta z dawek: ${doseShift >= 0 ? '+' : ''}${doseShift.toFixed(2)}`;
+            if (badgeEl) badgeEl.textContent = estStr;
+            if (breakEl) {
+                breakEl.innerHTML = `
+                    <div>&bull; Ostatni pomiar (${formatDatePl(last.date)}): <strong>${baseInr.toFixed(2)}</strong> ${last.labInr !== null ? '(LAB)' : (config.calibrationEnabled ? '(DOM po korekcie)' : '(DOM surowe)')}</div>
+                    <div>&bull; Średnia stabilna dawka bazowa: <strong>${avgBase.toFixed(2)} mg</strong></div>
+                    <div>&bull; Dni od pomiaru: <strong>${diffDays}</strong> (${recentDoses.length ? 'dawki: ' + recentDoses.join(', ') + ' mg' : 'brak zapisanych dawek'})</div>
+                    <div>&bull; Wpływ różnicy dawek: <strong>${doseShift >= 0 ? '+' : ''}${doseShift.toFixed(2)}</strong>${hasHep ? ' (w okresie była heparyna ✕)' : ''}</div>
+                    <div>&bull; Wynik szacowany: <strong>${estStr}</strong></div>
+                `;
+            }
         }
 
         window.onload = function () {
@@ -1897,8 +2312,8 @@
         // =========================================================================
         function renderDoseSensitivityAnalysis() {
             const allEntries = Object.values(entriesByDate).sort((a, b) => a.date.localeCompare(b.date));
-            const deltasLow = [];  // średnia dawka ~4 mg (3.5 - 4.4 mg)
-            const deltasHigh = []; // średnia dawka ~5 mg (4.6 - 5.5 mg)
+            const deltasLow = [];
+            const deltasHigh = [];
             let excludedCount = 0;
 
             const measured = allEntries.filter(e => e.inr !== null || e.labInr !== null);
@@ -1914,8 +2329,10 @@
                 if (diffDays < 2 || diffDays > 10) continue;
 
                 const periodEntries = allEntries.filter(e => e.date >= startEntry.date && e.date < endEntry.date);
-                const hasHeparinOrSkip = periodEntries.some(e => e.heparin || (e.dose !== null && e.dose <= 3));
-                if (hasHeparinOrSkip) {
+                const hasHeparin = periodEntries.some(e => e.heparin);
+                const hasLowDose = periodEntries.some(e => e.dose !== null && e.dose !== undefined && Number(e.dose) <= 3);
+
+                if (hasHeparin || hasLowDose) {
                     excludedCount++;
                     continue;
                 }
@@ -1929,7 +2346,6 @@
 
                 if (startInr === null || endInr === null) continue;
 
-                // Odrzucenie skrajnych błędów/ekstremów (np. INR > 5.5)
                 if (startInr > 5.5 || endInr > 5.5) {
                     excludedCount++;
                     continue;
